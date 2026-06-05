@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - HOST=0.0.0.0
+      - MAX_FILE_SIZE_MB=100
+      - PUBLIC_BASE_URL=
+      - DEMUCS_MODEL=htdemucs
+    volumes:
+      - backend-uploads:/app/uploads
+      - backend-outputs:/app/outputs
+      - backend-temp:/app/temp
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-uploads:
+  backend-outputs:
+  backend-temp:
